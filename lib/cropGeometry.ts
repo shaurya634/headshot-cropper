@@ -9,13 +9,24 @@ export function move(r: Rect, dx: number, dy: number, b: Size): Rect {
   return { ...r, x: clamp(r.x + dx, 0, b.w - r.w), y: clamp(r.y + dy, 0, b.h - r.h) };
 }
 
-export function resize(r: Rect, handle: Handle, dx: number, dy: number, b: Size, ratio: number | null): Rect {
-  const W = handle.includes("w"), E = handle.includes("e");
-  const N = handle.includes("n"), S = handle.includes("s");
-  const right = r.x + r.w, bottom = r.y + r.h;
+export function resize(
+  r: Rect,
+  handle: Handle,
+  dx: number,
+  dy: number,
+  b: Size,
+  ratio: number | null,
+): Rect {
+  const W = handle.includes("w"),
+    E = handle.includes("e");
+  const N = handle.includes("n"),
+    S = handle.includes("s");
+  const right = r.x + r.w,
+    bottom = r.y + r.h;
   const min = Math.min(MIN, b.w, b.h);
 
-  if (ratio === null) { // free: only the dragged sides move
+  if (ratio === null) {
+    // free: only the dragged sides move
     const left = W ? clamp(r.x + dx, 0, right - min) : r.x;
     const top = N ? clamp(r.y + dy, 0, bottom - min) : r.y;
     const newRight = E ? clamp(right + dx, r.x + min, b.w) : right;
@@ -30,13 +41,19 @@ export function resize(r: Rect, handle: Handle, dx: number, dy: number, b: Size,
   if (fromX !== null && fromY !== null && Math.abs(fromY - r.w) > Math.abs(fromX - r.w)) w = fromY;
 
   // The opposite side stays anchored; an untouched axis stays centred.
-  const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+  const cx = r.x + r.w / 2,
+    cy = r.y + r.h / 2;
   const maxW = W ? right : E ? b.w - r.x : 2 * Math.min(cx, b.w - cx);
   const maxH = N ? bottom : S ? b.h - r.y : 2 * Math.min(cy, b.h - cy);
   const max = Math.min(maxW, maxH * ratio);
   w = clamp(w, Math.min(Math.max(min, min * ratio), max), max);
   const h = w / ratio;
-  return { x: W ? right - w : E ? r.x : cx - w / 2, y: N ? bottom - h : S ? r.y : cy - h / 2, w, h };
+  return {
+    x: W ? right - w : E ? r.x : cx - w / 2,
+    y: N ? bottom - h : S ? r.y : cy - h / 2,
+    w,
+    h,
+  };
 }
 
 // Change ratio while keeping the centre and (if it fits) the area.
