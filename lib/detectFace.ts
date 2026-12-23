@@ -9,22 +9,19 @@ const DETECT_SIDE = 640; // the model resizes further, so more pixels are not ne
 
 let detector: Promise<FaceDetector> | null = null;
 
+// MediaPipe keeps the console.error that exists while it loads, and prints INFO lines with it.
+// Give it a filter during loading only, then put the original back.
 async function load() {
-  const { FaceDetector, FilesetResolver } = await import("@mediapipe/tasks-vision");
-  return FaceDetector.createFromOptions(await FilesetResolver.forVisionTasks("/wasm"), {
-    baseOptions: { modelAssetPath: MODEL },
-    runningMode: "IMAGE",
-    minDetectionConfidence: MIN_CONFIDENCE,
-  });
-}
-
-// MediaPipe prints INFO lines with console.error. Redirect them only during this call.
-function quietly<T>(run: () => T): T {
   const original = console.error;
   console.error = (...args: unknown[]) =>
     String(args[0]).startsWith("INFO:") ? console.info(...args) : original(...args);
   try {
-    return run();
+    const { FaceDetector, FilesetResolver } = await import("@mediapipe/tasks-vision");
+    return await FaceDetector.createFromOptions(await FilesetResolver.forVisionTasks("/wasm"), {
+      baseOptions: { modelAssetPath: MODEL },
+      runningMode: "IMAGE",
+      minDetectionConfidence: MIN_CONFIDENCE,
+    });
   } finally {
     console.error = original;
   }
@@ -47,19 +44,18 @@ function detectIn(
   canvas.width = Math.round(sw * scale);
   canvas.height = Math.round(sh * scale);
   canvas.getContext("2d")!.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-  return quietly(() => model.detect(canvas)).detections.flatMap(
-    ({ boundingBox: b, keypoints: k }) =>
-      b && k.length >= 2
-        ? [
-            {
-              x: sx + b.originX / scale,
-              y: sy + b.originY / scale,
-              w: b.width / scale,
-              h: b.height / scale,
-              eyeY: sy + ((k[0].y + k[1].y) / 2) * sh,
-            },
-          ]
-        : [],
+  return model.detect(canvas).detections.flatMap(({ boundingBox: b, keypoints: k }) =>
+    b && k.length >= 2
+      ? [
+          {
+            x: sx + b.originX / scale,
+            y: sy + b.originY / scale,
+            w: b.width / scale,
+            h: b.height / scale,
+            eyeY: sy + ((k[0].y + k[1].y) / 2) * sh,
+          },
+        ]
+      : [],
   );
 }
 
