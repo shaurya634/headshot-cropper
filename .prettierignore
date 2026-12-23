@@ -1,0 +1,4 @@
+.next
+public/wasm
+package-lock.json
+next-env.d.ts

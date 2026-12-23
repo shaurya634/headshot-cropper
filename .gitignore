@@ -2,3 +2,5 @@ node_modules
 .next
 AGENTS.md
 CLAUDE.md
+public/wasm
+*.tsbuildinfo
