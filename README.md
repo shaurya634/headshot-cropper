@@ -1,34 +1,38 @@
-# Headshot cropper
+# Headshot Cropper
 
-Upload a portrait, get a suggested headshot crop, adjust it and export it. Cropping and face detection run in the browser, so photos are never uploaded.
+**Live app:** ADD_LINK · **Screen recording:** ADD_LINK
 
-## Features
-- Drag-and-drop or file picker (JPEG, PNG, WebP, up to 10 MB) with inline errors
-- Deterministic 4:5 suggestion based on image dimensions (upper-centre of the image)
-- Optional face-aware suggestion using MediaPipe BlazeFace
-- Move and resize from corners and edges; 4:5, 3:4, 1:1 or free; reset
-- Keyboard control (arrows, Shift for bigger steps) and ARIA labels
-- JPEG or PNG export through the Canvas API
+Upload a portrait, adjust the suggested crop, preview it and export it. The photo never leaves the browser.
 
-## Run locally
-Requires Node 22.12+ (22 line), 24 or 26.
+![Screenshot](docs/screenshot.png)
+
+## Run
+
+Node 22.12+, 24 or 26.
 
     npm install
+    npm run get-model   # once, if public/models has no .tflite file
     npm run dev
-    npm test
+    npm test && npm run lint && npm run typecheck
 
-Then open http://localhost:3000.
+## Suggestion rules
+
+- **Size-based (required, also the fallback):** 4:5 crop, height = smaller of 65% of image height and what fits in 90% of the width; centre at 38% of the height.
+- **Face-aware (on by default):** height = 2.4 × face box height, centred on the face, eye line 40% from the top. 2.4 and 40% were chosen by eye, not taken from a standard.
+
+Switching between them never overwrites a crop you have edited. Reset applies the current suggestion.
+
+## Face detection
+
+- `@mediapipe/tasks-vision` 1.5.0 with BlazeFace short range (float16). Model and WebAssembly are served by this app.
+- BlazeFace is small and fast; the model sees a 128 × 128 input and returns a box, six keypoints and a score.
+- Confidence 0.3. If nothing is found, nine overlapping tiles are searched, which helps with small faces.
+- With several faces, the largest box wins.
+- Expected weak spots: distant faces, masks, cartoons, profiles, very dark photos. The size-based crop is shown when no face is found. A wrong detection is possible; adjust the box by hand.
+- The first load is slower because the model and WebAssembly are downloaded and started.
 
 ## Structure
-- `app/` page and state
-- `components/` upload zone and crop editor
-- `lib/` crop geometry, suggestion, face detection, validation and export
-- `tests/` unit tests
 
-## Design choices
-The crop editor is custom because it needs edge handles while the aspect ratio is locked. Crop coordinates are stored in original-image pixels, so screen size does not affect the export.
-
-## Limitations
-The face model is downloaded from a CDN on first use. The face framing values were tuned on a small number of photos.
+`app/` page · `components/` editor and preview · `hooks/` photo loading, drops, suggestion · `lib/` geometry, validation, suggestion, detection, export · `tests/`
 
 Built with AI assistance.
