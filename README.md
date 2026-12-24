@@ -1,6 +1,6 @@
 # Headshot Cropper
 
-**Live app:** ADD_LINK · **Screen recording:** ADD_LINK
+**Live app:** https://headshot-cropper-main.vercel.app · **Screen recording:** https://drive.google.com/file/d/1Eu6LjPTUpuK7LguE8KlTDPeRzZ67s1a_/view?usp=sharing
 
 Upload a portrait, adjust the suggested crop, preview it and export it. The photo never leaves the browser.
 
