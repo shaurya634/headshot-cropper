@@ -53,11 +53,22 @@ export default function Page() {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-slate-200 bg-white px-4 py-3">
-        <h1 className="text-xl font-bold text-indigo-700">Headshot Cropper</h1>
-        <p className="text-sm text-slate-600">
-          Upload a portrait, fine-tune the suggested crop and download it.
-        </p>
+      <header className="bg-gradient-to-r from-indigo-700 via-violet-700 to-fuchsia-600 text-white shadow-lg">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-4">
+          <span
+            aria-hidden
+            className="grid size-11 place-items-center rounded-xl bg-white/15 text-2xl"
+          >
+            ✂
+          </span>
+          <div className="mr-auto">
+            <h1 className="text-2xl font-bold tracking-tight">Headshot Cropper</h1>
+            <p className="text-sm text-indigo-100">A well-framed headshot in a few seconds.</p>
+          </div>
+          <p className="hidden rounded-full bg-white/15 px-3 py-1 text-sm sm:block">
+            Your photo stays on your device
+          </p>
+        </div>
       </header>
       <input
         ref={input}
@@ -76,12 +87,32 @@ export default function Page() {
           </p>
         )}
         {!photo && (
-          <div className="rounded-2xl border-2 border-dashed border-indigo-300 bg-white px-6 py-20 text-center">
-            <p className="text-lg font-medium">Drop a portrait here</p>
-            <p className="mb-4 text-sm text-slate-500">JPEG, PNG or WebP, up to 10 MB</p>
-            <button className="btn btn-primary" onClick={choose}>
-              Choose a photo
-            </button>
+          <div className="mx-auto max-w-3xl space-y-6 py-8 text-center">
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              Turn any portrait into a clean headshot
+            </h2>
+            <div className="rounded-3xl border-2 border-dashed border-indigo-300 bg-white/80 px-6 py-14 shadow-xl shadow-indigo-100">
+              <p aria-hidden className="mb-3 text-5xl">
+                📷
+              </p>
+              <p className="text-lg font-semibold">Drop a portrait anywhere on this page</p>
+              <p className="mb-5 text-sm text-slate-500">JPEG, PNG or WebP, up to 10 MB</p>
+              <button className="btn btn-primary px-6 py-3 text-base" onClick={choose}>
+                Choose a photo
+              </button>
+            </div>
+            <ol className="grid gap-3 text-left sm:grid-cols-3">
+              {["Upload a portrait", "Adjust the suggested crop", "Export as JPEG or PNG"].map(
+                (step, i) => (
+                  <li key={step} className={`${card} flex items-center gap-3 text-sm font-medium`}>
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-indigo-100 text-indigo-700">
+                      {i + 1}
+                    </span>
+                    {step}
+                  </li>
+                ),
+              )}
+            </ol>
           </div>
         )}
         {photo && size && crop && (
@@ -98,7 +129,7 @@ export default function Page() {
                   Replace
                 </button>
               </div>
-              <div className={`${card} bg-slate-50`}>
+              <div className="rounded-2xl bg-slate-900 p-4 shadow-xl">
                 <CropEditor
                   src={photo.url}
                   size={size}
