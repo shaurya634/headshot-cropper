@@ -3,8 +3,10 @@ import type { Size } from "./cropGeometry";
 import { cropFromFace } from "./suggestCrop";
 
 const MODEL = "/models/blaze_face_short_range.tflite";
-const MIN_CONFIDENCE = 0.3; // below MediaPipe's 0.5 default, to miss fewer small faces
-const TILE_SHARE = 0.6; // second pass: overlapping tiles make a small face look bigger
+// In testing, real faces scored 0.84 or more and false detections 0.59 or less.
+const MIN_CONFIDENCE = 0.7;
+// If the whole image has no face, search overlapping tiles so a small face looks bigger.
+const TILE_SHARES = [0.6, 0.4];
 const DETECT_SIDE = 640; // the model resizes further, so more pixels are not needed
 
 let detector: Promise<FaceDetector> | null = null;
@@ -68,9 +70,10 @@ export async function detectFaceCrop(img: HTMLImageElement) {
   const model = await detector;
   const size: Size = { w: img.naturalWidth, h: img.naturalHeight };
   let faces = detectIn(model, img, 0, 0, size.w, size.h);
-  if (!faces.length) {
-    const tw = size.w * TILE_SHARE;
-    const th = size.h * TILE_SHARE;
+  for (const share of TILE_SHARES) {
+    if (faces.length) break;
+    const tw = size.w * share;
+    const th = size.h * share;
     faces = [0, 0.5, 1].flatMap((col) =>
       [0, 0.5, 1].flatMap((row) =>
         detectIn(model, img, col * (size.w - tw), row * (size.h - th), tw, th),
